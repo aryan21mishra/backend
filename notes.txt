@@ -1,0 +1,208 @@
+* javascript me 2 tarike importing hoti hoti hoti
+1) Module (import)
+2) Common js (required)
+
+
+* jab database ko connect karte h tho problem asakti h tho use hamesha try-catch me wrap karna h ya fir Promise use karo
+
+or async-await bhi use karna h beacuse jon database vo hamesha another contient me h tho jab hum use baat kare ge tho time lagega tho isliye async-await lagana h
+
+* IIFE(Immediately Invoked Function Expression) -->
+(function() {
+    console.log("This is an IIFE!");
+})();
+
+* cookie-parser --> middleware, user ke browser se cookies le bhi pau or set nhi kar pau
+
+* cors --> middleware, jo help kar ta h cross origin resource ke liye
+
+* app.use() --> tab use hoga jab hume koi midlewarwe or configuration setting karni h
+
+* (err,req,res,next) --> 4 elements 
+                        next --> sirf ek flag h agar ye use kiya tho middleware use kiya h
+                        jab 1 middleware apna kam pura kar leta h tho vo next flag send karta h
+
+* mongoose-aggregration --> package, that allow to write the Aggregration Query.
+
+** production me use hota hai
+
+==> An aggregation query in MongoDB is a powerful way to process and analyze data by applying multiple stages to a collection. These queries allow you to filter, group, sort, join, and transform data efficiently.
+
+==>  When to Use Aggregation Queries?
+✅ When you need complex data processing (e.g., total sales, average ratings).
+✅ When you need to join multiple collections ($lookup).
+✅ When performing grouping, sorting, or filtering in large datasets.
+
+🔴 ⚠️ Aggregation is more resource-intensive than find(), so use it wisely! 🚀
+
+* bcrypt --> library,core nodejs pe banahaua h 
+or it helps to hash password which means password converted into special sysmbol
+* bcryptjs -->
+
+*jsonwebtoken --> generates a token useing crptography algorithm  
+            --> it is a beartoken
+
+*express-fileupload
+or multer --> both are for file upload
+
+cloudnary,AWS --> its a service that provide ti store the image, videos
+
+*fs --> Flie System jo already nodejs me hota h
+
+**why we use app.use("/users", userRouter) intedad of app.get(app.get("/users", (req, res) => {
+  res.send("Get all users");
+});),app.post(app.get("/users", (req, res) => {
+  res.send("Get all users");
+});)
+--> 1) Mounts the userRouter middleware at the /users path.
+2) Tells Express that all routes inside userRouter should be prefixed with /users.
+3) Helps organize routes into separate files instead of defining everything in server.js.
+
+
+** Cloudinary -->
+
+File is uploaded on cloundinary {
+  asset_id: '479e98f34caa7940245ae74e7e01a4e4
+  public_id: 'spyer1kzqczllqyxbg47',
+  version: 1741101116,
+  version_id: '300ce3dace8495aad017c5576b2eff
+  signature: 'f16c4db584ac3342a48bbdf2d7c10f3
+  width: 4192,
+  height: 5216,
+  format: 'jpg',
+  resource_type: 'image',
+  created_at: '2025-03-04T15:11:56Z',
+  tags: [],
+  bytes: 1237436,
+  type: 'upload',
+lqyxbg47.jpg',
+  secure_url: 'https://res.cloudinary.com/aryanmishra/image/upload/v1741101116/spyer1kzqczllqyxbg47.jpg',
+  asset_folder: '',
+  display_name: 'spyer1kzqczllqyxbg47',
+  original_filename: 'maxim-berg-TrI2kGN85ck-unsplash',
+  api_key: '528736497166961'
+}
+
+** Req.body data --> {
+  fullname: 'aryan mishre',
+  email: 'aryanm@gmail.com',
+  username: 'aryanmishre',
+  password: 'Aryan123'
+}
+
+** Request.Files Data --> {
+  avatar: [
+    {
+      fieldname: 'avatar',
+      originalname: 'maxim-berg-TrI2kGN85ck-unsplash.jpg',
+      encoding: '7bit',
+      mimetype: 'image/jpeg',
+      destination: './public/temp',
+      filename: 'maxim-berg-TrI2kGN85ck-unsplash.jpg',
+      path: 'public\\temp\\maxim-berg-TrI2kGN85ck-unsplash.jpg',
+      size: 1237436
+    }
+  ],
+  coverImage: [
+    {
+      originalname: 'Screenshot (2).png',  
+      encoding: '7bit',
+      mimetype: 'image/png',
+      destination: './public/temp',        
+      filename: 'Screenshot (2).png',      
+      path: 'public\\temp\\Screenshot (2).png',                                       ng',
+      size: 85599
+    }
+  ]
+}
+
+** Agar user ne username, ya tho fir email bheje tho matlab ki dono me se agar joi ek bhi bheja tho humne nahu pata ki kya bheja hai tho isliye use kiya h -->
+
+ const user = await User.findOne({
+    $or: [{ username }, { email }],
+  });
+
+
+
+
+
+📌 1. Hashing the Password Before Saving
+
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) next();
+  this.password = await bcrypt.hash(this.password, 10);
+  next();
+});
+
+** What this does:
+-> This is a Mongoose middleware that runs before saving the user to the database.
+-> It checks: "Did the user change the password?"
+-> If not, it skips hashing and just calls next() to move on.
+-> If yes, it hashes the password using bcrypt (10 salt rounds), making it safe to store.
+->The password stored in the database is hashed, not plain text. 🔐
+** Why this is important:
+-> This makes it very hard for hackers to steal actual passwords if the database is compromised.
+
+📌 2. Checking If the Password is Correct
+userSchema.methods.isPasswordCorrect = async function (password) {
+  if (!password) {
+    throw new ApiError("Password is required");
+  }
+  if (!this.password) {
+    throw new ApiError("No password hash found for this user");
+  }
+
+  return await bcrypt.compare(password, this.password);
+};
+What this does:
+-> This is a method you can use on any user object.
+** It:
+-> Takes the password the user entered.
+-> Compares it to the hashed password in the database using bcrypt.compare.
+-> Returns true if they match, otherwise false.
+
+📌 3. Generating an Access Token
+userSchema.methods.generateAccessToken = function () {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      username: this.username,
+      fullname: this.fullname,
+    },
+    process.env.ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: process.env.ACCESS_TOKEN_EXPIRY,
+    }
+  );
+};
+** What this does:
+-> It creates a JWT (JSON Web Token) that stores basic user info.
+-> This token is used to verify the user's identity for protected routes (like viewing profile, creating a post, etc.).
+-> The token expires after some time (defined in .env file).
+
+📌 4. Generating a Refresh Token
+userSchema.methods.generateRefreshToken = function () {
+  return jwt.sign(
+    {
+      _id: this._id,
+    },
+    process.env.REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
+    }
+  );
+};
+**What this does:
+-> This creates a refresh token, which is used to get a new access token when the old one expires.
+-> It stores just the user ID and lasts longer than the access token.
+
+
+🔑 Summary:
+
+| Feature                | What it Does                              | Why it Matters                |
+| ---------------------- | ----------------------------------------- | ----------------------------- |
+| `pre("save")`          | Hashes password before saving             | Password security             |
+| `isPasswordCorrect`    | Compares entered password with saved hash | Login verification            |
+| `generateAccessToken`  | Makes a short-lived JWT with user info    | User stays logged in          |
+| `generateRefreshToken` | Makes a long-lived JWT with user ID       | Used to get new access tokens |
